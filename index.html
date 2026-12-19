@@ -279,7 +279,7 @@ function renderGradesSummary() {
     const avg = markAvg(list);
     return '<div class="lesson"><div class="d"><b>' + esc(s) + '</b></div><div style="text-align:right">' +
       list.map(g => gradeBadge(g, 'margin-left:3px')).join('') +
-      (avg !== null ? '<span class="badge" style="background:#445;margin-left:6px">ср. ' + avg + '</span>' : '') +
+      (avg !== null ? '<span class="badge" style="background:#7b1fa2;margin-left:6px">ср. ' + avg + '</span>' : '') +
       '</div></div>';
   }).join('');
   return '<div class="card">' + (rows || '<p class="muted">пусто</p>') + '</div>' +
@@ -311,7 +311,7 @@ function renderTranscript() {
       const fin = list.find(isFinal);
       html += '<div class="lesson"><div class="d"><b>' + esc(s) + '</b></div><div style="text-align:right">' +
         list.map(g => gradeBadge(g, 'margin-left:3px')).join('') +
-        (avg !== null ? '<span class="badge" style="background:#445;margin-left:6px">ср. ' + avg + '</span>' : '') +
+        (avg !== null ? '<span class="badge" style="background:#7b1fa2;margin-left:6px">ср. ' + avg + '</span>' : '') +
         (fin ? '<span class="badge fin" title="итоговая" data-tip="итоговая оценка за период" onclick="showTip(this)" style="margin-left:6px">итоговая</span>' : '<span class="badge" style="background:#9aa;margin-left:6px">итог. —</span>') +
         '</div></div>';
     }
