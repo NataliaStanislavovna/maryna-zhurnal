@@ -50,6 +50,9 @@ main { max-width:900px; margin:16px auto; padding:0 12px; }
 #err { color:#c0392b; font-family:Arial; font-size:.85em; min-height:1.2em; }
 .note { font-size:.85em; color:#555; font-family:Arial; }
 .badge { font-family:Arial; font-size:.7em; padding:2px 8px; border-radius:10px; color:#fff; background:#888; white-space:nowrap; display:inline-flex; align-items:center; }
+.badge.bl { background:#5b7fa6; }
+#tip { position:fixed; z-index:50; background:#1f2d3d; color:#fff; font-family:Arial; font-size:.78em; padding:6px 10px; border-radius:8px; max-width:270px; pointer-events:none; opacity:0; transition:opacity .15s; }
+#tip.on { opacity:1; }
 .lesson > div:not(.d) { flex-shrink:0; }
 .badge.gr { background:var(--ok); }
 .muted { color:#999; }
@@ -76,10 +79,24 @@ main { max-width:900px; margin:16px auto; padding:0 12px; }
   <div id="content"></div>
   <p class="note" style="text-align:center;margin-top:20px" id="syncinfo"></p>
 </main>
+<div id="tip"></div>
 
 <script>
 let J = null;
 const esc = s => String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+let tipTimer = null;
+function showTip(el) {
+  const t = el.getAttribute('data-tip');
+  if (!t) return;
+  const tip = document.getElementById('tip');
+  tip.textContent = t; tip.classList.add('on');
+  const r = el.getBoundingClientRect();
+  const w = Math.min(270, window.innerWidth - 16);
+  tip.style.left = Math.min(Math.max(8, r.left + r.width/2 - w/2), window.innerWidth - w - 8) + 'px';
+  tip.style.top = Math.max(8, r.top - 42) + 'px';
+  clearTimeout(tipTimer);
+  tipTimer = setTimeout(() => tip.classList.remove('on'), 2600);
+}
 const WD = ['вс','пн','вт','ср','чт','пт','сб'];
 const WDF = ['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
 const iso = d => d.toISOString().slice(0,10);
@@ -260,7 +277,8 @@ function renderGradesCalendar() {
       gs.map(g => {
         const v = String(g.value==null?'':g.value);
         const bg = v.includes('%') ? '#5b7fa6' : '#2e7d32';
-        return '<div title="' + esc(g.subject) + (g.kind?' · '+esc(g.kind):'') + '" style="background:' + bg + ';color:#fff;border-radius:8px;font-size:.72em;text-align:center;margin-top:2px;padding:1px 0;cursor:help">' + esc(v) + '</div>';
+        const tip = esc(g.subject) + (g.kind?' · '+esc(g.kind):'') + (g.teacher?' · '+esc(g.teacher):'');
+        return '<div title="' + tip + '" data-tip="' + tip + '" onclick="showTip(this)" style="background:' + bg + ';color:#fff;border-radius:8px;font-size:.72em;text-align:center;margin-top:2px;padding:1px 0;cursor:help">' + esc(v) + '</div>';
       }).join('') + '</div>';
   }
   grid += '</div>';
@@ -272,11 +290,14 @@ function renderGradesCalendar() {
     for (const g of monthGrades) (bySubj[g.subject] = bySubj[g.subject] || []).push(g);
     summary = '<div class="dayinfo" style="margin-top:12px"><b>За месяц:</b></div><div class="card">' +
       Object.keys(bySubj).sort().map(s => {
-        const vals = bySubj[s].map(g=>String(g.value));
-        return '<div class="lesson"><div class="d"><b>' + esc(s) + '</b></div><div>' + vals.map(v=>'<span class="badge '+(v.includes('%')?'':'gr')+'" style="margin-left:3px">'+esc(v)+'</span>').join('') + '</div></div>';
+        return '<div class="lesson"><div class="d"><b>' + esc(s) + '</b></div><div>' + bySubj[s].map(g => {
+          const v = String(g.value);
+          const tip = esc(g.subject) + (g.kind?' · '+esc(g.kind):'') + (g.teacher?' · '+esc(g.teacher):'');
+          return '<span class="badge '+(v.includes('%')?'bl':'gr')+'" title="'+tip+'" data-tip="'+tip+'" onclick="showTip(this)" style="margin-left:3px;cursor:help">'+esc(v)+'</span>';
+        }).join('') + '</div></div>';
       }).join('') + '</div>';
   }
-  const hint = '<p class="note" style="margin-top:8px">Цвет: зелёный — отметка (1–10), синий — проценты. Наведите на оценку — предмет и тип работы.</p>';
+  const hint = '<p class="note" style="margin-top:8px">Цвет: зелёный — отметка (1–10), синий — проценты. Нажмите (или наведите) на оценку — предмет, тип работы, учитель.</p>';
   return grid + summary + hint;
 }
 function calShift(n){ calM += n; if (calM < 0) { calM = 11; calY--; } if (calM > 11) { calM = 0; calY++; } renderTab('grades'); }
@@ -284,7 +305,7 @@ const render = {
   grades(a) {
     const rows = a.slice().sort((x,y)=>String(y.date).localeCompare(String(x.date))).map(g => {
       const v = String(g.value==null?'':g.value);
-      const cls = v.includes('%') ? 'badge' : 'badge gr';
+      const cls = v.includes('%') ? 'badge bl' : 'badge gr';
       return '<div class="lesson"><div class="d"><b>' + esc(g.subject) +
         (g.kind ? ' <span class="t">· ' + esc(g.kind) + '</span>' : '') + '</b>' +
         '<div class="t">' + esc(g.date) + (g.teacher ? ' · ' + esc(g.teacher) : '') + '</div></div>' +
