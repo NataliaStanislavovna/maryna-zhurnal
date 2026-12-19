@@ -331,17 +331,44 @@ function gradeBadge(g, extra) {
   return '<span class="badge '+(v.includes('%')?'bl':'gr')+(isFinal(g)?' fin':'')+'" title="'+tip+'" data-tip="'+tip+'" onclick="showTip(this)" style="cursor:help'+(extra||'')+'">'+esc(v)+'</span>';
 }
 function renderGradesSummary() {
-  const bySubj = subjGrades();
-  const rows = Object.keys(bySubj).sort().map(s => {
-    const list = bySubj[s];
-    const avg = markAvg(list);
-    return '<div class="lesson"><div class="d"><b>' + esc(s) + '</b></div><div style="text-align:right">' +
-      list.map(g => gradeBadge(g, 'margin-left:3px')).join('') +
-      (avg !== null ? '<span class="badge" style="background:#7b1fa2;margin-left:6px">ср. ' + avg + '</span>' : '') +
-      '</div></div>';
-  }).join('');
-  return '<div class="card">' + (rows || '<p class="muted">пусто</p>') + '</div>' +
-    '<p class="note" style="margin-top:6px">Зелёный — отметка (1–10), синий — проценты, золотой — итоговая (Summative evaluation). Нажмите на оценку — подробность.</p>';
+  const MONS = ['','янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
+  const sems = {};
+  for (const g of J.journal.grades) {
+    const s = semesterOf(g.date);
+    (sems[s.key] = sems[s.key] || { label: s.label, subj: {} });
+    (sems[s.key].subj[g.subject] = sems[s.key].subj[g.subject] || []).push(g);
+  }
+  let h = '';
+  for (const key of Object.keys(sems).sort()) {
+    const sem = sems[key];
+    const monthSet = new Set();
+    for (const s in sem.subj) for (const g of sem.subj[s]) monthSet.add(parseInt(String(g.date).slice(5,7), 10));
+    const months = [...monthSet].sort((a,b)=>a-b);
+    if (!months.length) continue;
+    h += '<div class="card"><div class="dayinfo"><b>' + esc(sem.label) + '</b></div>' +
+      '<div style="overflow-x:auto"><div style="display:grid;grid-template-columns:minmax(96px,1.5fr) ' +
+      months.map(() => 'minmax(58px,1fr)').join(' ') + ' 52px;gap:3px;font-family:Arial;min-width:430px">' +
+      '<div style="color:#999;font-size:.72em;padding:4px 2px">предмет</div>' +
+      months.map(m => '<div style="color:#999;font-size:.72em;text-align:center;padding:4px 2px">' + MONS[m] + '</div>').join('') +
+      '<div style="color:#999;font-size:.72em;text-align:center;padding:4px 2px">ср.</div>';
+    for (const s of Object.keys(sem.subj).sort()) {
+      const short = s.replace(/\s*\(\d+\)\s*$/, '');
+      const byM = {};
+      for (const g of sem.subj[s]) {
+        const m = parseInt(String(g.date).slice(5,7), 10);
+        (byM[m] = byM[m] || []).push(g);
+      }
+      const avg = markAvg(sem.subj[s]);
+      h += '<div style="font-weight:bold;color:#1a56a0;padding:4px 2px;font-size:.78em">' + esc(short) + '</div>' +
+        months.map(m => '<div style="text-align:center;padding:2px 0">' +
+          (byM[m] || []).map(g => gradeBadge(g, 'margin:1px auto;display:flex;justify-content:center')).join('') + '</div>').join('') +
+        '<div style="text-align:center;padding:4px 0">' +
+        (avg !== null ? '<span class="badge" style="background:#7b1fa2">ср. ' + avg + '</span>' : '') + '</div>';
+    }
+    h += '</div></div></div>';
+  }
+  return (h || '<div class="card muted">пусто</div>') +
+    '<p class="note" style="margin-top:6px">Зелёный — отметка (1–10), синий — проценты, золотой — итоговая (Summative). Ср. — средняя только по отметкам, проценты не усредняются. Нажмите на оценку — подробность.</p>';
 }
 
 /* семестровая выписка */
