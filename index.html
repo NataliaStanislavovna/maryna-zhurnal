@@ -208,17 +208,68 @@ function renderWeekGrid() {
 function wkShift(n){ viewWeek = new Date(viewWeek||monday(new Date())); viewWeek.setDate(viewWeek.getDate()+n); renderTab('lessons'); }
 
 /* ==== вкладки ==== */
-const SECTIONS = [['lessons','Расписание'],['grades','Оценки'],['assignments','Задания'],['attendance','Посещаемость'],['activities','Записки']];
+const SECTIONS = [['lessons','Расписание'],['grades','Оценки'],['assignments','Задания'],['attendance','Посещаемость'],['activities','Записки'],['reference','Справочник']];
 let subMode = 'day';
 function buildTabs() {
   const t = document.getElementById('tabs'); t.innerHTML = '';
   for (const [k, name] of SECTIONS) {
     const b = document.createElement('button');
-    b.textContent = name + (J.journal[k].length ? ' (' + J.journal[k].length + ')' : '');
+    const cnt = (k !== 'reference' && J.journal[k]) ? J.journal[k].length : 0;
+    b.textContent = name + (cnt ? ' (' + cnt + ')' : '');
     b.onclick = () => renderTab(k, b);
     t.appendChild(b);
   }
   renderTab('lessons', t.firstChild);
+}
+/* справочник: шкалы и коды */
+function renderReference() {
+  const row = (cells) => '<div class="lesson" style="font-family:Arial;font-size:.85em;padding:4px 0">' +
+    cells.map((x, i) => '<div style="' + (i ? 'flex:1;color:#333' : 'min-width:70px;font-weight:bold;color:#1a56a0') + '">' + x + '</div>').join('') + '</div>';
+  const head = (t) => '<div class="lesson" style="font-family:Arial;font-size:.72em;color:#999;padding:4px 0"><div style="min-width:70px">код</div><div style="flex:1">значение</div></div>';
+  const lat = [
+    ['10','izcili — выдающиеся знания и умения'],
+    ['9','teicami — превосходно'],
+    ['8','ļoti labi — очень хорошо'],
+    ['7','labi — хорошо'],
+    ['6','gandrīz labi — почти хорошо'],
+    ['5','viduvēji — посредственно'],
+    ['4','gandrīz viduvēji — почти посредственно'],
+    ['3–1','neapmierinoši — неудовлетворительно']
+  ];
+  const cie = [
+    ['A*','90–100%'],
+    ['A','80–89%'],
+    ['B','70–79%'],
+    ['C','60–69%'],
+    ['D','50–59%'],
+    ['E','40–49%'],
+    ['U','ниже 40% — не зачитывается (ungraded)'],
+    ['P/F','P = pass (зачтено), F = fail (не зачтено) — для предметов зачётного типа']
+  ];
+  const att = [
+    ['1 → N','neieradās — отсутствовала (подтверждено нашими данными)'],
+    ['E','bija — была на уроке'],
+    ['N att.','отсутствие по уважительной причине'],
+    ['T','nokavēja — опоздание'],
+    ['A','aizgāja — ушла раньше конца урока'],
+    ['S','nesaglabāts — отметка не сохранена (учитель не отметил посещаемость)']
+  ];
+  let h = '';
+  h += '<div class="card"><div class="dayinfo"><b>Отметки 1–10 (Латвия)</b></div>' + head() +
+    lat.map(r => row([r[0], r[1]])).join('') +
+    '<p class="note" style="margin:6px 0 0">Школьная таблица соответствия отметок и процентов (как на сайте Mykoob) будет добавлена по скриншоту.</p></div>';
+  h += '<div class="card"><div class="dayinfo"><b>Cambridge International (предметы 97xx, 92xx, 96xx)</b></div>' + head() +
+    cie.map(r => row([r[0], r[1]])).join('') +
+    '<p class="note" style="margin:6px 0 0">Официальные границы CIE; в конкретной сессии могут чуть сдвигаться. A*–U выставляются по сумме компонентов экзамена, не по одной работе.</p></div>';
+  h += '<div class="card"><div class="dayinfo"><b>Посещаемость — виды отметок</b></div>' + head() +
+    att.map(r => row(['<b>' + r[0] + '</b>', r[1]])).join('') +
+    '<p class="note" style="margin:6px 0 0">Расшифровка по легенде Mykoob; буквенные коды сверяются по скриншоту страницы посещаемости. Наш журнал показывает фактические коды из данных — если появится новый, отобразится как «код N».</p></div>';
+  h += '<div class="card"><div class="dayinfo"><b>Типы работ (коды в журнале)</b></div>' + head() +
+    row(['TS','Test — тест (звёздочка на сайте Mykoob = Summative assessment, итоговая работа периода)']) +
+    row(['AN','Assignment — задание']) +
+    row(['Summative evaluation','итоговая оценка за период — входит в среднюю и в итоговую (semestra vērtējums)']) +
+    '<p class="note" style="margin:6px 0 0">Мобильный канал данных отдаёт только текстовый тип («Test», «Independent Work»); флаг итоговости и отзывы учителя доступны только в веб-версии Mykoob.</p></div>';
+  return h;
 }
 function renderTab(k, btn) {
   if (!btn) btn = [...document.querySelectorAll('#tabs button')][SECTIONS.findIndex(s=>s[0]===k)];
@@ -242,6 +293,7 @@ function renderTab(k, btn) {
        gradesMode==='list' ? render.grades(J.journal.grades) : renderGradesCalendar());
     return;
   }
+  if (k === 'reference') { c.innerHTML = renderReference(); return; }
   const arr = J.journal[k];
   if (!arr.length) {
     c.innerHTML = '<div class="card muted">Пока пусто' +
