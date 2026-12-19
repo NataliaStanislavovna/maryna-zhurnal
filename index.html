@@ -265,7 +265,7 @@ function renderReference() {
     xs.map(r => row4(r[0], 'уровень ' + r[0], r[1], r[2])).join('') +
     '<div class="dayinfo" style="margin-top:10px">p / f — зачётная шкала</div>' + head4() +
     pf.map(r => row4(r[0], r[0] === 'p' ? 'pass — зачтено' : 'fail — не зачтено', r[1], r[2])).join('') +
-    '<p class="note" style="margin:6px 0 0">Вес (weight) — множитель при расчёте средневзвешенной оценки. Процентная оценка: значение 0–100%, вес равен значению (100% → вес 100). Спецзначения: nv — No grade (оценка не выставлена), atb — Excused from grade (освобождена от оценки).</p>' +
+    '<p class="note" style="margin:6px 0 0">Вес (weight) — числовое значение отметки, подставляемое при расчёте средней (по Mykoob: «Weight is the numeric value of the grade used for average grade calculation»): A считается как 6, B как 5 …; в шкале 1–10 вес равен самой отметке. Процентная оценка: значение 0–100%, вес равен значению (100% → вес 100). Спецзначения: nv — No grade (оценка не выставлена), atb — Excused from grade (освобождена от оценки).</p>' +
     '<p class="note">Буквенные диапазоны школы (A ≥ 81%) — это внутренняя сетка Mykoob; официальные пороги Cambridge на экзаменах свои (A* ≥ 90%, A ≥ 80% и т.д.).</p></div>';
   h += '<div class="card"><div class="dayinfo"><b>Посещаемость — виды отметок</b></div>' + head() +
     att.map(r => row(['<b>' + r[0] + '</b>', r[1]])).join('') +
