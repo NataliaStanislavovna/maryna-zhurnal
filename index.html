@@ -248,12 +248,12 @@ function renderReference() {
   const xs = [ ['x','67–100%','3'],['\\','34–66%','2'],['–','0–33%','1'] ];
   const pf = [ ['p','51–100%','2'],['f','0–50%','1'] ];
   const att = [
-    ['1 → N','neieradās — отсутствовала (подтверждено нашими данными)'],
-    ['E','bija — была на уроке'],
-    ['N att.','отсутствие по уважительной причине'],
-    ['T','nokavēja — опоздание'],
-    ['A','aizgāja — ушла раньше конца урока'],
-    ['S','nesaglabāts — отметка не сохранена (учитель не отметил посещаемость)']
+    ['<span style="color:#667;font-size:1.1em">✓</span>','Attended — bija — была на уроке'],
+    ['<span style="color:#f9a825;font-size:1.1em">✓</span>','Tardy — nokavēja — опоздание'],
+    ['<span style="color:#e91e63;font-size:1.1em">✓</span>','Left Early — aizgāja — ушла раньше конца урока'],
+    ['<span style="color:#c0392b;font-size:1.15em">★</span>','Absent — neieradās — отсутствовала'],
+    ['<span style="color:#999;font-size:1.1em">▪</span>','Not saved — nesaglabāts — посещаемость не отмечена'],
+    ['<span style="color:#1a56a0;font-size:1.15em">★</span>','Excused — attaisnota — отсутствие по уважительной причине']
   ];
   let h = '';
   h += '<div class="card"><div class="dayinfo"><b>Школьная система оценивания (таблица Mykoob «Grade values»)</b></div>' +
@@ -269,7 +269,7 @@ function renderReference() {
     '<p class="note">Буквенные диапазоны школы (A ≥ 81%) — это внутренняя сетка Mykoob; официальные пороги Cambridge на экзаменах свои (A* ≥ 90%, A ≥ 80% и т.д.).</p></div>';
   h += '<div class="card"><div class="dayinfo"><b>Посещаемость — виды отметок</b></div>' + head() +
     att.map(r => row(['<b>' + r[0] + '</b>', r[1]])).join('') +
-    '<p class="note" style="margin:6px 0 0">Расшифровка по легенде Mykoob; буквенные коды сверяются по скриншоту страницы посещаемости. Наш журнал показывает фактические коды из данных — если появится новый, отобразится как «код N».</p></div>';
+    '<p class="note" style="margin:6px 0 0">Легенда и цвета значков — по странице посещаемости Mykoob (сверено 18.12). В данных журнала отсутствия приходят как код 1 (красная звезда, N — Neieradās); новые коды отобразятся как «код N» с расшифровкой здесь.</p></div>';
   h += '<div class="card"><div class="dayinfo"><b>Типы работ (коды в журнале)</b></div>' + head() +
     row(['TS','Test — тест (звёздочка на сайте Mykoob = Summative assessment, итоговая работа периода)']) +
     row(['AN','Assignment — задание']) +
