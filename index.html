@@ -225,27 +225,28 @@ function buildTabs() {
 function renderReference() {
   const row = (cells) => '<div class="lesson" style="font-family:Arial;font-size:.85em;padding:4px 0">' +
     cells.map((x, i) => '<div style="' + (i ? 'flex:1;color:#333' : 'min-width:70px;font-weight:bold;color:#1a56a0') + '">' + x + '</div>').join('') + '</div>';
-  const head = (t) => '<div class="lesson" style="font-family:Arial;font-size:.72em;color:#999;padding:4px 0"><div style="min-width:70px">код</div><div style="flex:1">значение</div></div>';
+  const head = () => '<div class="lesson" style="font-family:Arial;font-size:.72em;color:#999;padding:4px 0"><div style="min-width:70px">код</div><div style="flex:1">значение</div></div>';
+  const head4 = () => '<div class="lesson" style="font-family:Arial;font-size:.72em;color:#999;padding:4px 0"><div style="min-width:70px">отметка</div><div style="flex:2">описание</div><div style="flex:1">%</div><div style="flex:1">вес</div></div>';
+  const row4 = (a, b, c, d) => '<div class="lesson" style="font-family:Arial;font-size:.85em;padding:4px 0">' +
+    '<div style="min-width:70px;font-weight:bold;color:#1a56a0">' + a + '</div><div style="flex:2">' + b + '</div><div style="flex:1;color:#333">' + c + '</div><div style="flex:1;color:#333">' + d + '</div></div>';
   const lat = [
-    ['10','izcili — выдающиеся знания и умения'],
-    ['9','teicami — превосходно'],
-    ['8','ļoti labi — очень хорошо'],
-    ['7','labi — хорошо'],
-    ['6','gandrīz labi — почти хорошо'],
-    ['5','viduvēji — посредственно'],
-    ['4','gandrīz viduvēji — почти посредственно'],
-    ['3–1','neapmierinoši — неудовлетворительно']
+    ['10','izcili — выдающиеся','95–100%','10'],
+    ['9','teicami — превосходно','87–94%','9'],
+    ['8','ļoti labi — очень хорошо','75–86%','8'],
+    ['7','labi — хорошо','67–74%','7'],
+    ['6','gandrīz labi — почти хорошо','55–66%','6'],
+    ['5','viduvēji — посредственно','41–54%','5'],
+    ['4','gandrīz viduvēji — почти посредственно','35–40%','4'],
+    ['3','vāji — слабо','21–34%','3'],
+    ['2','ļoti vāji — очень слабо','11–20%','2'],
+    ['1','ļoti, ļoti vāji — крайне слабо','0–10%','1']
   ];
-  const cie = [
-    ['A*','90–100%'],
-    ['A','80–89%'],
-    ['B','70–79%'],
-    ['C','60–69%'],
-    ['D','50–59%'],
-    ['E','40–49%'],
-    ['U','ниже 40% — не зачитывается (ungraded)'],
-    ['P/F','P = pass (зачтено), F = fail (не зачтено) — для предметов зачётного типа']
+  const af = [
+    ['A','81–100%','6'],['B','65–80%','5'],['C','49–64%','4'],
+    ['D','33–48%','3'],['E','17–32%','2'],['F','0–16%','1']
   ];
+  const xs = [ ['x','67–100%','3'],['\\','34–66%','2'],['–','0–33%','1'] ];
+  const pf = [ ['p','51–100%','2'],['f','0–50%','1'] ];
   const att = [
     ['1 → N','neieradās — отсутствовала (подтверждено нашими данными)'],
     ['E','bija — была на уроке'],
@@ -255,12 +256,17 @@ function renderReference() {
     ['S','nesaglabāts — отметка не сохранена (учитель не отметил посещаемость)']
   ];
   let h = '';
-  h += '<div class="card"><div class="dayinfo"><b>Отметки 1–10 (Латвия)</b></div>' + head() +
-    lat.map(r => row([r[0], r[1]])).join('') +
-    '<p class="note" style="margin:6px 0 0">Школьная таблица соответствия отметок и процентов (как на сайте Mykoob) будет добавлена по скриншоту.</p></div>';
-  h += '<div class="card"><div class="dayinfo"><b>Cambridge International (предметы 97xx, 92xx, 96xx)</b></div>' + head() +
-    cie.map(r => row([r[0], r[1]])).join('') +
-    '<p class="note" style="margin:6px 0 0">Официальные границы CIE; в конкретной сессии могут чуть сдвигаться. A*–U выставляются по сумме компонентов экзамена, не по одной работе.</p></div>';
+  h += '<div class="card"><div class="dayinfo"><b>Школьная система оценивания (таблица Mykoob «Grade values»)</b></div>' +
+    '<div class="dayinfo" style="margin-top:2px">1–10 (Visp) — общая шкала отметок</div>' + head4() +
+    lat.map(r => row4(r[0], r[1], r[2], r[3])).join('') +
+    '<div class="dayinfo" style="margin-top:10px">A–F — буквенная шкала</div>' + head4() +
+    af.map(r => row4(r[0], 'уровень ' + r[0], r[1], r[2])).join('') +
+    '<div class="dayinfo" style="margin-top:10px">x / \\ / – — трёхуровневая шкала</div>' + head4() +
+    xs.map(r => row4(r[0], 'уровень ' + r[0], r[1], r[2])).join('') +
+    '<div class="dayinfo" style="margin-top:10px">p / f — зачётная шкала</div>' + head4() +
+    pf.map(r => row4(r[0], r[0] === 'p' ? 'pass — зачтено' : 'fail — не зачтено', r[1], r[2])).join('') +
+    '<p class="note" style="margin:6px 0 0">Вес (weight) — множитель при расчёте средневзвешенной оценки. Процентная оценка: значение 0–100%, вес равен значению (100% → вес 100). Спецзначения: nv — No grade (оценка не выставлена), atb — Excused from grade (освобождена от оценки).</p>' +
+    '<p class="note">Буквенные диапазоны школы (A ≥ 81%) — это внутренняя сетка Mykoob; официальные пороги Cambridge на экзаменах свои (A* ≥ 90%, A ≥ 80% и т.д.).</p></div>';
   h += '<div class="card"><div class="dayinfo"><b>Посещаемость — виды отметок</b></div>' + head() +
     att.map(r => row(['<b>' + r[0] + '</b>', r[1]])).join('') +
     '<p class="note" style="margin:6px 0 0">Расшифровка по легенде Mykoob; буквенные коды сверяются по скриншоту страницы посещаемости. Наш журнал показывает фактические коды из данных — если появится новый, отобразится как «код N».</p></div>';
